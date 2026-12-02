@@ -1,13 +1,14 @@
 const menuButton = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".nav-links");
 const navItems = document.querySelectorAll(".nav-link");
-const backTop = document.querySelector(".back-top");
+const backToTop = document.querySelector(".back-to-top");
 
 if (menuButton && navLinks) {
   menuButton.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("open");
+    const isOpen = menuButton.getAttribute("aria-expanded") !== "true";
     menuButton.setAttribute("aria-expanded", String(isOpen));
     menuButton.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+    navLinks.classList.toggle("open", isOpen);
   });
 
   navLinks.querySelectorAll("a").forEach((link) => {
@@ -21,21 +22,22 @@ if (menuButton && navLinks) {
 
 const sections = document.querySelectorAll("main section[id]");
 if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries) => {
+  const sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        navItems.forEach((link) => {
-          link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
-        });
-      }
+      if (!entry.isIntersecting) return;
+      navItems.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+      });
     });
   }, { rootMargin: "-35% 0px -55% 0px" });
-  sections.forEach((section) => observer.observe(section));
+  sections.forEach((section) => sectionObserver.observe(section));
 }
 
-window.addEventListener("scroll", () => {
-  if (backTop) backTop.classList.toggle("visible", window.scrollY > 500);
-}, { passive: true });
+const updateBackToTop = () => {
+  if (backToTop) backToTop.classList.toggle("visible", window.scrollY > 480);
+};
+window.addEventListener("scroll", updateBackToTop, { passive: true });
+updateBackToTop();
 
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
